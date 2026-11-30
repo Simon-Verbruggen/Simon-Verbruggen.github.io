@@ -13,13 +13,13 @@ f = 1/2*c             #frequency
 μ = 4π * 1e-7
 η = 1.0
 
-save_path = projectdir("assets/htmls/")
+save_path_htmls = projectdir("assets/htmls/")
 
 @target wire_frame_sphere (;h) -> begin
     Γ = CSM.gmshsphere(1.0, h; order=2)
     plt = PlotlyJS.plot(wireframe(Γ), Layout(scene = attr(xaxis = attr(visible=false), yaxis = attr(visible=false), zaxis = attr(visible=false),
     camera = attr(eye = attr(x=0.76, y=0.76, z=0.76)))))
-    PlotlyJS.savefig(plt, save_path * "wireframe_sphere.html")
+    PlotlyJS.savefig(plt, save_path_htmls * "wireframe_sphere.html")
 end
 
 @target solution_efie (;h) -> begin
@@ -72,8 +72,8 @@ end
     plt1 = PlotlyJS.plot(patch(geo1, fcr1; caxis=(cmin, cmax)), Layout(template="plotly_white"))
     plt2 = PlotlyJS.plot(patch(geo2, norm.(fcr2); caxis=(cmin, cmax)), Layout(template="plotly_white"))
 
-    PlotlyJS.savefig(plt1, save_path * "mie.html")
-    PlotlyJS.savefig(plt2, save_path * "efie.html")
+    PlotlyJS.savefig(plt1, save_path_htmls * "mie.html")
+    PlotlyJS.savefig(plt2, save_path_htmls * "efie.html")
 end
 
 h = 0.15

@@ -6,8 +6,29 @@ excerpt: "Introduction on computational electromagnetics."
 ---
 <h1>{{ page.title }}</h1>
 
+<p>
+Electric ($\mathbf{E}$) and magnetic ($\mathbf{B}$) fields are governed by Maxwell's equations (1861):
+</p>
+
+$$
+\begin{aligned}
+    \nabla \cdot \mathbf{E} &= \frac{\rho}{\varepsilon_{0}}  \\
+    \nabla \cdot \mathbf{B} &= 0 \\
+    \nabla \times \mathbf{E} &= - \frac{\partial \mathbf{B}}{\partial t} \\
+    \nabla \times \mathbf{B} &= \mu_{0} \left( \mathbf{J} + \varepsilon_{0}  \frac{\partial \mathbf{E}}{\partial t} \right)
+\end{aligned}
+$$
+
+<p>
+Here, $\rho$ is the charge density and $\mathbf{J}$ the current density.
+</p>
+
+<p>
+These equations can only be solved analytically (as closed form) for very specific geometries, for example the sphere. For general geometries, we will solve the equations numerically. This is the idea behind computational electromagnetism.
+</p>
+
 <h2> Step 1: discretize the geometry</h2>
-Approximate the geometry with elements (triangles, rectangles, etc.) forming a mesh.
+Approximate the geometry with small elements (triangles, rectangles, etc.) forming a mesh.
 <figure style="width: 100%; margin: 0; text-align: center;">
     <iframe
         src="{{ '/assets/htmls/wireframe_sphere.html' | relative_url }}"
@@ -23,16 +44,24 @@ Approximate the geometry with elements (triangles, rectangles, etc.) forming a m
 
 
 <h2> Step 2: Expand the field in basis functions</h2>
-Represent the unknown field as linear combination of basis functions.
+Represent the unknown field as a combination of basis functions ($ u $) defined on the mesh.
+\\[
+\mathbf{u} (\mathbf{x}) = \sum_{i=1}^{N} c_{i} \mathbf{u}_{i} (\mathbf{x}),
+\\]
+The coefficients $c$ determine how much each function contributes to the solution.
+
+{% include basis-widget.html %}
+
+
 
 <h2> Step 3: obtain matrix system</h2>
-Rewrite the equations to obtain a system matrix system
+The numerical method will then give us the system matrix system
 \\[
 \mathbf{A} \cdot \mathbf{x}=\mathbf{b},
 \\]
 
 <h2> Step 4: obtain the fields</h2>
-Solve the matrix system to obtain the field $\mathbf{x}$.
+Solve the matrix system to obtain the unknown coefficients $\mathbf{x}$, from which the electromagnetic fields can be reconstructed.
 
 The method can then be validated, below we compare the numerical solution for the electric current density $\mathbf{J}$ on the sphere to the analytical solution (Mie series).
 

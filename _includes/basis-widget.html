@@ -1,0 +1,274 @@
+<div id="bfw" class="bfw">
+  <style>
+    .bfw { --bg:#fff; --fg:#222; --muted:#777; --grid:#ccc; --card:#f6f6f6; --bad:#c0392b;
+           font-family: system-ui, sans-serif; color: var(--fg); max-width: 760px; margin: 1.5em auto; }
+    @media (prefers-color-scheme: dark) {
+      .bfw { --bg:#1b1b1b; --fg:#eee; --muted:#999; --grid:#555; --card:#262626; --bad:#ff7b6b; }
+    }
+    .bfw svg { width:100%; height:auto; background:var(--bg); border:1px solid var(--grid); border-radius:8px; }
+    .bfw .controls { display:flex; flex-wrap:wrap; gap:.6em 1.2em; margin-top:.8em; }
+    .bfw .row { display:flex; align-items:center; gap:.5em; background:var(--card); padding:.3em .6em; border-radius:6px; }
+    .bfw .row label { min-width:2.2em; font-weight:600; }
+    .bfw .row output { min-width:3em; text-align:right; font-variant-numeric:tabular-nums; }
+    .bfw .row input[type=range] { width:130px; }
+    .bfw button, .bfw select { padding:.35em .9em; border:1px solid var(--grid); border-radius:6px; background:var(--card); color:var(--fg); cursor:pointer; font:inherit; }
+    .bfw .fn { display:flex; flex-wrap:wrap; align-items:center; gap:.5em; margin-bottom:.7em; }
+    .bfw .fn input[type=text] { flex:1 1 220px; padding:.4em .6em; border:1px solid var(--grid); border-radius:6px;
+                                background:var(--bg); color:var(--fg); font:1em ui-monospace, Menlo, monospace; }
+    .bfw .fn input.bad { border-color:var(--bad); }
+    .bfw .hint { color:var(--muted); font-size:.82em; margin:.2em 0 0; }
+    .bfw .ferr { color:var(--bad); font-size:.9em; min-height:1.2em; }
+    .bfw .err { margin-top:.5em; color:var(--muted); font-size:.9em; }
+    .bfw text { fill: var(--fg); font-size: 13px; }
+    .bfw .axis { stroke: var(--fg); stroke-width:1.2; fill:none; }
+  </style>
+
+  <h4 style="margin:0 0 .3em">Basis-function approximation</h4>
+  <p style="margin:0 0 .6em">Adjust coefficients c<sub>i</sub> and see how the approximation changes.</p>
+
+  <div class="fn">
+    <label for="bfw-f"><b>u(x) =</b></label>
+    <input id="bfw-f" type="text" value="1.2 sin(30° x)" spellcheck="false" autocomplete="off">
+    <select id="bfw-presets" aria-label="Preset functions">
+      <option value="">Presets…</option>
+      <option>sin(30° x)</option>
+      <option>sin(60° x)</option>
+      <option>exp(-(x - 3)^2/2)</option>
+    </select>
+  </div>
+  <div class="ferr" id="bfw-ferr"></div>
+
+  <svg id="bfw-svg" viewBox="0 0 700 430" role="img" aria-label="Hat-function approximation"></svg>
+
+  <p class="hint">Variable <code>x</code> on [0, 6]. Functions: sin, cos, tan, asin, acos, atan, sinh, cosh, tanh, exp, ln, sqrt, abs, sign, floor, ceil.
+    Constants: <code>pi</code>, <code>e</code>, <code>deg</code> </p>
+
+  <div class="controls">
+    <div class="row"><label for="bfw-n">N</label>
+      <input id="bfw-n" type="range" min="2" max="12" step="1" value="4"><output id="bfw-nout">4</output></div>
+    <button id="bfw-interp">Set c<sub>i</sub> = u(x<sub>i</sub>)</button>
+    <button id="bfw-zero">Zero</button>
+  </div>
+  <div class="controls" id="bfw-sliders"></div>
+  <div class="err" id="bfw-err"></div>
+
+  <script>
+  (function () {
+    /* ---------- safe expression parser (no eval) ---------- */
+    const FUNCS = { sin:Math.sin, cos:Math.cos, tan:Math.tan,  sinh:Math.sinh, cosh:Math.cosh, tanh:Math.tanh,
+      exp:Math.exp, ln:Math.log, log10:Math.log10, sqrt:Math.sqrt, abs:Math.abs, sign:Math.sign, floor:Math.floor, ceil:Math.ceil };
+    const CONSTS = { pi: Math.PI, e: Math.E, deg: Math.PI / 180 };
+
+    function compile(src) {
+      src = src.replace(/π/g, ' pi ').replace(/°/g, ' deg ').replace(/\*\*/g, '^');
+      const re = /\s*(?:(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+)|([A-Za-z_]\w*)|(.))/y;
+      const toks = []; let m;
+      re.lastIndex = 0;
+      while (re.lastIndex < src.length && (m = re.exec(src))) {
+        if (m[1] !== undefined) toks.push({ t:'num', v:parseFloat(m[1]) });
+        else if (m[2] !== undefined) toks.push({ t:'id', v:m[2] });
+        else if ('+-*/^()'.includes(m[3])) toks.push({ t:'op', v:m[3] });
+        else if (m[3].trim() !== '') throw new Error(`unexpected character "${m[3]}"`);
+      }
+      if (!toks.length) throw new Error('empty expression');
+      let p = 0;
+      const peek = () => toks[p];
+      const isOp = v => peek() && peek().t === 'op' && peek().v === v;
+      const bin = (f, a, b) => x => f(a(x), b(x));
+
+      function expr() {
+        let l = term();
+        while (isOp('+') || isOp('-')) {
+          const plus = toks[p++].v === '+', r = term();
+          l = bin(plus ? (a,b)=>a+b : (a,b)=>a-b, l, r);
+        }
+        return l;
+      }
+      function term() {
+        let l = unary();
+        for (;;) {
+          if (isOp('*')) { p++; l = bin((a,b)=>a*b, l, unary()); }
+          else if (isOp('/')) { p++; l = bin((a,b)=>a/b, l, unary()); }
+          else if (peek() && (peek().t === 'num' || peek().t === 'id' || isOp('('))) {
+            l = bin((a,b)=>a*b, l, unary());              // implicit multiplication: 2x, 3(x+1), x sin(x)
+          } else return l;
+        }
+      }
+      function unary() {
+        if (isOp('-')) { p++; const a = unary(); return x => -a(x); }
+        if (isOp('+')) { p++; return unary(); }
+        return power();
+      }
+      function power() {
+        const base = atom();
+        if (isOp('^')) { p++; return bin(Math.pow, base, unary()); }
+        return base;
+      }
+      function atom() {
+        const t = toks[p++];
+        if (!t) throw new Error('expression ends unexpectedly');
+        if (t.t === 'num') return () => t.v;
+        if (t.t === 'id') {
+          if (FUNCS[t.v]) {
+            if (!isOp('(')) throw new Error(`${t.v} needs parentheses, e.g. ${t.v}(x)`);
+            p++; const a = expr();
+            if (!isOp(')')) throw new Error('missing ")"');
+            p++; const f = FUNCS[t.v]; return x => f(a(x));
+          }
+          if (t.v === 'x') return x => x;
+          if (t.v in CONSTS) { const v = CONSTS[t.v]; return () => v; }
+          throw new Error(`unknown name "${t.v}"`);
+        }
+        if (t.v === '(') {
+          const a = expr();
+          if (!isOp(')')) throw new Error('missing ")"');
+          p++; return a;
+        }
+        throw new Error(`unexpected "${t.v}"`);
+      }
+
+      const f = expr();
+      if (p < toks.length) throw new Error(`unexpected "${toks[p].v}"`);
+      return f;
+    }
+
+    /* ---------- widget state ---------- */
+    const L = 6;
+    let u = compile('1.2 sin(30° x)');
+    let bound = 1.5;                                   // y-range is [-bound, bound]
+    const colors = ['#b22222','#e08a00','#2e8b57','#1e5fd0','#8e44ad','#16a2a2','#c2185b','#7a7a00','#555','#d35400','#2980b9','#27ae60'];
+    const x0 = 52, ppx = 96, y0 = 250, halfH = 165;     // pixel mapping
+    const sx = x => x0 + x * ppx;
+    const sy = y => y0 - (y / bound) * halfH;
+    const svg = document.getElementById('bfw-svg');
+    const slidersBox = document.getElementById('bfw-sliders');
+    const nSlider = document.getElementById('bfw-n');
+    const fInput = document.getElementById('bfw-f');
+    const fErr = document.getElementById('bfw-ferr');
+    const NS = 'http://www.w3.org/2000/svg';
+    let N = 4, c = [];
+
+    const el = (tag, attrs, parent, text) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (text !== undefined) e.innerHTML = text;
+      (parent || svg).appendChild(e); return e;
+    };
+
+    function updateBound() {
+      let m = 0;
+      for (let k = 0; k <= 400; k++) m = Math.max(m, Math.abs(u(L * k / 400)));
+      bound = Math.max(0.5, 1.3 * m);
+    }
+    function interpolate() { const h = L / (N + 1); c = Array.from({length: N}, (_, i) => u((i + 1) * h)); }
+
+    function buildSliders() {
+    slidersBox.replaceChildren();
+
+    for (let i = 0; i < N; i++) {
+        const row = document.createElement('div'); row.className = 'row';
+        const label = document.createElement('label');
+        label.style.color = colors[i % colors.length];
+        label.append('c');
+
+        const sub = document.createElement('sub');
+        sub.textContent = i + 1;
+        label.appendChild(sub);
+
+        // create slider
+        const inp = document.createElement('input');
+        inp.type = 'range'; 
+        inp.value = c[i];
+        inp.min = -bound; inp.max = bound; inp.step = 0.01;
+        
+        // create output
+        const out = document.createElement('output');
+        out.textContent = c[i].toFixed(2);
+
+        // connect slider to its behaviour
+        inp.addEventListener('input', () => {
+            c[i] = Number(inp.value);
+            out.textContent = c[i].toFixed(2);
+            draw();
+        });
+        row.append(label, inp, out);
+        slidersBox.appendChild(row);}
+    }
+
+    function draw() {
+      svg.innerHTML = '';
+      const h = L / (N + 1);
+      el('path', {class:'axis', d:`M${sx(-0.3)},${sy(0)} L${sx(6.4)},${sy(0)}`});
+      el('path', {class:'axis', d:`M${sx(0)},${sy(-bound)} L${sx(0)},${sy(bound)}`});
+      el('text', {x: sx(6.4) + 4, y: sy(0) + 4}, svg, 'x');
+      // exact field
+      let d = '';
+      for (let k = 0; k <= 300; k++) { const x = L * k / 300; d += (k ? 'L' : 'M') + sx(x) + ',' + sy(u(x)); }
+      el('path', {d, fill:'none', stroke:'#999', 'stroke-width':3, 'stroke-dasharray':'8 5'});
+      // scaled hat functions
+      for (let i = 1; i <= N; i++) {
+        const col = colors[(i - 1) % colors.length], xm = i * h, ci = c[i - 1];
+        el('line', {x1:sx(xm), y1:sy(0), x2:sx(xm), y2:sy(ci), stroke:'#aaa', 'stroke-dasharray':'4 3'});
+        el('path', {d:`M${sx(xm-h)},${sy(0)} L${sx(xm)},${sy(ci)} L${sx(xm+h)},${sy(0)}`,
+                    fill:'none', stroke:col, 'stroke-width':2.5, opacity:.85});
+        el('circle', {cx:sx(xm), cy:sy(ci), r:4, fill:col});
+        el('text', {x:sx(xm) - 8, y:sy(0.6 * ci), 'text-anchor':'end', style:`fill:${col}`}, svg, `c<tspan font-size="10" dy="3">${i}</tspan>`);
+      }
+      // mesh nodes
+      for (let i = 0; i <= N + 1; i++) {
+        el('circle', {cx:sx(i*h), cy:sy(0), r:3, style:'fill:var(--fg)'});
+        el('text', {x:sx(i*h), y:sy(0) + 20, 'text-anchor':'middle'}, svg, `x<tspan font-size="10" dy="3">${i}</tspan>`);
+      }
+      // the sum
+      let p = `M${sx(0)},${sy(0)}`;
+      for (let i = 1; i <= N; i++) p += ` L${sx(i*h)},${sy(c[i-1])}`;
+      p += ` L${sx(L)},${sy(0)}`;
+      el('path', {d:p, fill:'none', style:'stroke:var(--fg)', 'stroke-width':3.5});
+      // legend strip at the top
+      el('text', {x:480, y:40, style:'fill:#999; font-size:20px'}, svg, '- - -  exact field u(x)');
+      el('text', {x:480, y:80, style:'font-size:20px'}, svg, `u<tspan font-size="10" dy="3">h</tspan><tspan dy="-3">(x) = Σ</tspan><tspan font-size="10" dy="3">i=1..${N}</tspan><tspan dy="-3"> c</tspan><tspan font-size="10" dy="3">i</tspan><tspan dy="-3"> u</tspan><tspan font-size="10" dy="3">i</tspan><tspan dy="-3">(x)</tspan>`);
+
+      // L2 error
+      const uh = x => {
+        const k = Math.min(N, Math.floor(x / h)), xa = k * h;
+        const ya = k === 0 ? 0 : c[k - 1], yb = k === N ? 0 : c[k];
+        return ya + (yb - ya) * (x - xa) / h;
+      };
+      let s = 0; const M = 2000;
+      for (let k = 0; k < M; k++) { const x = (k + .5) * L / M; s += (u(x) - uh(x)) ** 2 * L / M; }
+      document.getElementById('bfw-err').textContent = `L² error ‖u − u_h‖ = ${Math.sqrt(s).toFixed(4)}`;
+    }
+
+    function rebuild() { buildSliders(); draw(); }
+
+    /* ---------- function input ---------- */
+    function applyFunction() {
+      try {
+        const f = compile(fInput.value);
+        for (let k = 0; k <= 300; k++) {
+          const x = L * k / 300;
+          if (!Number.isFinite(f(x))) throw new Error(`u(x) is not finite at x = ${x.toFixed(2)}`);
+        }
+        u = f; fInput.classList.remove('bad'); fErr.textContent = '';
+        updateBound(); interpolate(); rebuild();
+      } catch (err) {
+        fInput.classList.add('bad');
+        fErr.textContent = err.message + ' (still showing the previous function)';
+      }
+    }
+    fInput.addEventListener('input', applyFunction);
+    document.getElementById('bfw-presets').addEventListener('change', e => {
+      if (e.target.value) { fInput.value = e.target.value; applyFunction(); e.target.value = ''; }
+    });
+
+    nSlider.addEventListener('input', () => {
+      N = +nSlider.value; document.getElementById('bfw-nout').textContent = N;
+      interpolate(); rebuild();
+    });
+    document.getElementById('bfw-interp').addEventListener('click', () => { interpolate(); rebuild(); });
+    document.getElementById('bfw-zero').addEventListener('click', () => { c = Array(N).fill(0); rebuild(); });
+
+    updateBound(); interpolate(); rebuild();
+  })();
+  </script>
+</div>
