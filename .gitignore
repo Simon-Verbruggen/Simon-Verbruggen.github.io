@@ -8,6 +8,9 @@ gemfile.lock
 # MAC
 .DS_Store
 
+# python artifacts
+.venv
+
 # julia artifacts
 data/
 Manifest.toml
