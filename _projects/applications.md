@@ -6,11 +6,11 @@ excerpt: "Applications of computational electromagnetics in communication system
 ---
 <h1>{{ page.title }}</h1>
 
-Computational electromagnetism plays an essential role in the development of modern technology. Increasing performance demands lead to increasingly complex technologies, making it more difficult to accurately model the electromagnetic fields in state-of-the-art electronic devices and systems.
+Computational electromagnetics plays an essential role in the development of modern technology. Increasing performance demands lead to increasingly complex technologies, making it more difficult to accurately model the electromagnetic fields in state-of-the-art electronic devices and systems.
 
 Efficient and flexible computational methods are therefore essential. Accurate electromagnetic simulations make technology development more efficient by reducing the need for costly and time–intensive prototyping, thereby lowering material waste, energy consumption, and development time. 
 
-Below are some prominent application fields for computational electromagnetism, along with examples.
+Below are some prominent application fields for computational electromagnetics, along with examples.
 
 <style>
 .app-section {

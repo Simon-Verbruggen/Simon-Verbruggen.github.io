@@ -2,7 +2,7 @@
 layout: default
 title: "Computational electromagnetics"
 thumbnail: "assets/figures/bunny_efie.png"
-excerpt: "Introduction on computational electromagnetics."  
+excerpt: "An introduction to computational electromagnetics."  
 ---
 <h1>{{ page.title }}</h1>
 
@@ -24,10 +24,10 @@ Here, $\rho$ is the charge density and $\mathbf{J}$ the current density.
 </p>
 
 <p>
-These equations can only be solved analytically (as closed form) for very specific geometries, for example the sphere. For general geometries, we will solve the equations numerically. This is the idea behind computational electromagnetism.
+These equations can only be solved analytically (in closed form) for certain geometries (for example a sphere). For general geometries and situations, we typically solve the equations numerically. This is the idea behind computational electromagnetics.
 </p>
 
-<h2> Step 1: discretize the geometry</h2>
+<h2> Step 1: Discretize the geometry</h2>
 Approximate the geometry with small elements (triangles, rectangles, etc.) forming a mesh.
 <figure style="width: 100%; margin: 0; text-align: center;">
     <iframe
@@ -44,13 +44,17 @@ Approximate the geometry with small elements (triangles, rectangles, etc.) formi
 
 
 <h2> Step 2: Expand the field in basis functions</h2>
-Represent the unknown field as a combination of basis functions ($$\mathbf{u}_{i}$$) defined on the mesh
+<p> 
+Approximate the unknown field as a combination of basis functions ($\mathbf{u}_{i}$) defined on the mesh
+</p>
 
 $$
 \mathbf{u}_{h} (\mathbf{x}) = \sum_{i=1}^{N} c_{i} \mathbf{u}_{i} (\mathbf{x}).
 $$
 
-The coefficients $$c_{i}$$ determine how much each function contributes to the solution.
+<p> 
+The coefficients $c_{i}$ determine how much each function contributes to the approximation.
+</p>
 
 <figure style="width: 100%; margin: 0; text-align: center;">
     <img
@@ -65,16 +69,25 @@ The coefficients $$c_{i}$$ determine how much each function contributes to the s
 
 
 
-<h2> Step 3: obtain matrix system</h2>
-The numerical method will then give us the system matrix system
+<h2> Step 3: Obtain the matrix system</h2>
+<p> 
+Applying the numerical method to our approximation for the unknown field gives us the matrix system
+</p>
 \\[
 \mathbf{A} \cdot \mathbf{c}=\mathbf{b},
 \\]
+<p> 
+Here, $\mathbf{A}$ is the system matrix, $\mathbf{c}$ the vector of unknown coefficients and $\mathbf{b}$ the excitation.
+</p>
 
-<h2> Step 4: obtain the field</h2>
-Solve the matrix system to obtain the unknown coefficients $\mathbf{c}$, from which the electromagnetic field $$\mathbf{u}_{h}$$ can be reconstructed.
+<h2> Step 4: Obtain the field</h2>
+<p> 
+Solving this system gives the unknown coefficients $\mathbf{c}$, from which the electromagnetic field $\mathbf{u}_{h}$ can be reconstructed.
+</p>
 
-The method can then be validated, below we compare the numerical solution for the electric current density $\mathbf{J}$ on the sphere to the analytical solution (Mie series).
+<p> 
+To validate our method, we compare with an analytical solution, where one is available. Below we compare the numerical solution for the electric current density $\mathbf{J}$ on the sphere to the analytical solution (Mie series).
+</p>
 
 
 
@@ -102,7 +115,9 @@ The method can then be validated, below we compare the numerical solution for th
 
 </div>
 
-After the method is validated, we can simulate on any geometry:
+<p style="margin-top: 1.5em;"> 
+Once the method has been validated, we can simulate on any geometry:
+</p>
 
 <div style="width: 140%; margin-left: -10%; display: flex; gap: 10px;">
 

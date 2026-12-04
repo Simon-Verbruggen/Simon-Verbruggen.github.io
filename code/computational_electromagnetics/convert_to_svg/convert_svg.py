@@ -9,4 +9,4 @@ def pdf_to_svg(pdf_path, output_path, text_as_path=False):
     print(f"Saved {output_path}")
     doc.close()
 
-pdf_to_svg("code/computational_electromagnetism/hat_functions/hat_functions_def/hat_functions.pdf", "assets/figures/hat_functions.svg")
+pdf_to_svg("code/computational_electromagnetics/hat_functions/hat_functions_def/hat_functions.pdf", "assets/figures/hat_functions.svg")
