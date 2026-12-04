@@ -53,14 +53,11 @@ $$
 The coefficients $$c_{i}$$ determine how much each function contributes to the solution.
 
 <figure style="width: 100%; margin: 0; text-align: center;">
-    <iframe
+    <img
         src="{{ '/assets/figures/hat_functions.svg' | relative_url }}"
-        width="100%"
-        height="450"
-        style="border: none;">
-    </iframe>
+        style="width: 100%; max-width: 800px; height: auto;">
     <figcaption style="font-size: 0.9em; color: #666;">
-        <strong>Figure 1:</strong> A surface mesh of a sphere.
+        Simple basis functions in 1D.
     </figcaption>
 </figure>
 
