@@ -80,7 +80,7 @@ end
     PlotlyJS.savefig(plt, save_path_figs * "bunny_efie.png")
 end
 
-κ, η = 6.0, 1.0
+κ, η = 15.0, 1.0
 λ = 2π / κ
 h = λ / 6
 order_elements = 3
