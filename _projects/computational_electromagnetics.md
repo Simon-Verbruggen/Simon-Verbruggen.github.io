@@ -138,3 +138,23 @@ Once the method has been validated, we can simulate on any geometry:
 </figure>
 
 </div>
+
+<div style="width: 140%; margin-left: -10%; display: flex; gap: 10px;">
+
+<figure style="flex: 1; min-width: 0; margin: 0; text-align: center;">
+    <iframe
+        src="{{ '/assets/htmls/wireframe_thunderbird.html' | relative_url }}"
+        width="100%"
+        height="450"
+        style="border: none;">
+    </iframe>
+</figure>
+
+<figure style="flex: 1; min-width: 0; margin: 0; text-align: center;">
+    <iframe
+        src="{{ '/assets/htmls/thunderbird.html' | relative_url }}"
+        style="width: 100%; height: 400px; border: none;">
+    </iframe>
+</figure>
+
+</div>

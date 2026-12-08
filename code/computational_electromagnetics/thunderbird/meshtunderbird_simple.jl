@@ -1,7 +1,7 @@
 import Gmsh: gmsh
 using CompScienceMeshes
 
-step_file = projectdir("code/computational_electromagnetics/thunderbird/Thunderbird.step")
+step_file = projectdir("code/computational_electromagnetics/thunderbird/Thunderbird2.step")
 
 
 function gmsh_thunderbird(h; mesh_file = joinpath(@__DIR__, string(h)*"_Thunderbird2.msh"))

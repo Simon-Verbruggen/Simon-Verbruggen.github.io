@@ -60,7 +60,6 @@ end
 end
 
 κ, η = 0.10*pi, 1.0
-h = 0.40
 h = 0.15*0.2
 order_elements = 0
 order_facecurrents = 1
