@@ -41,7 +41,7 @@ end
     b = assemble(e, X; quadstrat=qe)
 
     # solve the matrix system
-    solver = BEAST.lu(A)
+    solver = BEAST.GMRES(A; rtol=1e-5)
     u, ch = solve(solver, b)
     u = BEAST.FEMFunction(u, X)
     return (;u)
@@ -59,7 +59,7 @@ end
     PlotlyJS.savefig(plt, save_path_htmls * "thunderbird.html")
 end
 
-κ, η = 3.0*pi, 1.0
+κ, η = 12.0*pi, 1.0
 
 λ = 2π / κ
 h = λ / 10
