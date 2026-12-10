@@ -59,10 +59,10 @@ end
     PlotlyJS.savefig(plt, save_path_htmls * "thunderbird.html")
 end
 
-κ, η = 12.0*pi, 1.0
+κ, η = 9.0*pi, 1.0
 
 λ = 2π / κ
-h = λ / 10
+h = λ / 6
 order_elements = 0
 order_facecurrents = 1
 order = 0
