@@ -1,0 +1,32 @@
+\documentclass{standalone}
+\usepackage{tikz}
+
+
+\begin{document}
+
+
+
+\centering
+
+\begin{tikzpicture}
+\pgfmathsetmacro{\CircleSize}{0.08}     % radius of coordinate circles/dots
+% define styles used in this picture
+
+\begin{scope}[lightgray]
+    \input{../../example_domain_fill} 
+\end{scope}
+
+\begin{scope}[very thick]
+    \input{../../example_domain_draw} 
+\end{scope}
+
+
+\begin{scope}[darkgray]
+    \input{support_tex/boundary.tex}
+\end{scope}
+
+
+\end{tikzpicture}
+
+\end{document}
+
