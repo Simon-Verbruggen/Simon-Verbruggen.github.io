@@ -11,3 +11,7 @@ def pdf_to_svg(pdf_path, output_path, text_as_path=False):
 
 pdf_to_svg("code/TikZ/hat_functions/hat_functions_def/hat_functions.pdf", "assets/figures/hat_functions.svg")
 pdf_to_svg("code/TikZ/overview_methods/FEM/total/standalone.pdf", "assets/figures/overview_methods/FEM/standalone.svg")
+# radiation condition
+pdf_to_svg("code/TikZ/overview_methods/radiation_condition/total/standalone.pdf", "assets/figures/radiation_condition/BEM/standalone.svg")
+# FEM
+pdf_to_svg("code/TikZ/overview_methods/FEM/total_bounding/standalone.pdf", "assets/figures/radiation_condition/FEM/standalone.svg")

@@ -283,3 +283,147 @@ They all start from the same problem, such as the 2D domain below, but each disc
 
 </div>
 </section>
+
+
+<h2>Why the boundary element method?</h2>
+
+<style>
+.app-box .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;   /* left = BEM, right = FEM */
+    column-gap: 2em;
+    row-gap: 1.5em;
+    align-items: start;               /* start | center | end, within each row */
+}
+.app-box .compare .head {
+    font-weight: bold;
+    text-align: center;
+    border-bottom: 2px solid #ccc;
+    padding-bottom: 0.3em;
+}
+.app-box .compare figure {
+    margin: 0 auto;
+    width: 70%;
+    text-align: center;
+}
+.app-box .compare figure img {
+    width: 100%;
+    height: auto;
+}
+.app-box .compare figcaption {
+    font-size: 0.9em;
+    color: #666;
+}
+/* stack on narrow screens */
+@media (max-width: 600px) {
+    .app-box .compare { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="app-box">
+<div class="compare">
+
+<!-- HEADER ROW -->
+<div class="head">BEM</div>
+<div class="head">FEM/FDTD</div>
+
+<!-- ROW 1: discretization -->
+<div>
+    <h3>
+        Number of unknowns
+    </h3>
+</div>
+<div>
+</div>
+
+<div>
+    <p>
+    Discretization of the boundary of the domain. <br>
+    → fewer unknowns → faster solution
+    </p>
+</div>
+<div>
+    <p>
+    Discretization of the whole volume of the domain.
+    </p>
+</div>
+
+<div>
+    <figure>
+        <img src="{{ '/assets/figures/overview_methods/BEM/standalone.svg' | relative_url }}">
+        <figcaption>Discretization of boundary of the domain</figcaption>
+    </figure>
+</div>
+<div>
+    <figure>
+        <img src="{{ '/assets/figures/overview_methods/FEM/standalone.svg' | relative_url }}">
+        <figcaption>Discretization of volume of the domain</figcaption>
+    </figure>
+</div>
+
+<!-- ROW 2: radiation condition -->
+<div>
+    <h3>
+        Scattering problems
+    </h3>
+</div>
+<div>
+</div>
+
+<div>
+    <p>
+        The radiation condition is satisfied exactly.  <br>
+        → more accurate solution
+    </p>
+</div>
+
+<div>
+    <p>
+        The domain needs an artificial boundary, and the radiation condition is only approximated.
+    </p>
+</div>
+
+<div>
+    <figure>
+        <img src="{{ '/assets/figures/radiation_condition/BEM/standalone.svg' | relative_url }}" style="max-height: 180px;">
+        <figcaption>Radiation condition is satisfied exactly.</figcaption>
+    </figure>
+</div>
+<div>
+    <figure>
+        <img src="{{ '/assets/figures/radiation_condition/FEM/standalone.svg' | relative_url }}" style="max-height: 180px;">
+        <figcaption>Domain needs to have artificial boundary.</figcaption>
+    </figure>
+</div>
+
+<!-- ROW 3: complexity -->
+<div>
+    <h3>
+        Computational complexity (with $N$ the number of unknowns)
+    </h3>
+</div>
+<div>
+</div>
+
+<div>
+    <p>Quasilinear computational complexity</p>
+    \[
+        O(N \ log \ N),
+    \]
+    <p>
+    → attractive for large problems
+    </p>
+</div>
+<div>
+   Typically 
+   \[
+        O(N^2).
+    \]
+</div>
+
+</div>
+</div>
+
+
+
+

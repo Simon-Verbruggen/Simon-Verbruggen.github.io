@@ -1,0 +1,153 @@
+\documentclass{standalone}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usetikzlibrary{calc}
+\usetikzlibrary{intersections}
+\usetikzlibrary{hobby}
+\usetikzlibrary{decorations.markings}
+\usetikzlibrary{patterns, patterns.meta}
+\usetikzlibrary{shapes}
+
+\usetikzlibrary{arrows.meta}
+\usetikzlibrary{decorations.pathmorphing, decorations.pathreplacing}
+
+\begin{document}
+
+\newcommand{\xpoint}{\mathbf{x}}
+\newcommand{\ypoint}{\mathbf{y}}
+
+\newcommand{\area}{\Omega}
+
+\centering
+
+\begin{tikzpicture}
+\pgfmathsetmacro{\CircleSize}{0.06}     % radius of coordinate circles/dots
+% define styles used in this picture
+\tikzset{
+BigTextFont/.style={font=\Large},
+every node/.style={font=\normalsize, text=black},
+CircleNodeStyle/.style={draw=black, shape=circle, fill=black, minimum size=\CircleSize*2 cm, inner sep=0pt},
+arrowstyle/.style={->, >=stealth}}
+
+
+
+% waypoint coordinates (in degrees, as seen from origin)
+\begin{scope}[scale=1.0]
+       \coordinate (10degrees) at (1.5,-0.1);     
+       \coordinate (25degrees) at (2.2,0.8); 
+       \coordinate (35degrees) at (2.4,1.8);
+       \coordinate (50degrees) at (2.0,2.6);
+       \coordinate (60degrees) at (1.2,2.3);
+       \coordinate (85degrees) at (0.2,2.3);
+       \coordinate (120degrees) at (-1.0,2.6);
+       \coordinate (135degrees) at (-2.1,2.2);
+       \coordinate (155degrees) at (-2.5,1.0);
+       \coordinate (185degrees) at (-1.7,-0.2);
+       \coordinate (250degrees) at (-0.0,-0.6);
+\end{scope}
+
+
+% center of epsilon area
+\pgfmathsetmacro{\RadiusCirc}{3.5}        % Radius epsilon area
+\coordinate (aLocation) at (0.2,1.1);   
+
+
+% create epsilon area
+\draw[very thick] 
+[postaction={decorate}, decoration={
+       markings,
+       mark=at position 0.25 with {\node[draw=white, ellipse, inner sep=0, fill=white, above, BigTextFont] {$S_r$};},    % ensure node has a white background
+       mark=at position 0.05 with {\node[name=EndVectorNode] {};}}]
+(aLocation) circle [radius=\RadiusCirc];
+
+
+% fill the area (area must be copied here!), apply a clip for epsilon area
+\begin{scope}
+    \fill[pattern={Lines[angle=30, distance=0.45cm, line width=0.6pt]}, pattern color=gray]  (aLocation) circle [radius=\RadiusCirc];
+\end{scope}
+
+
+% Area
+\coordinate (CompactumSymbolLoc) at (-1.25,3.2);   
+\node[draw=white, ellipse, inner sep=0, fill=white, name=EndVectorNode, BigTextFont] at (CompactumSymbolLoc) {$\area_{r}$};
+
+% DOMAIN
+\pgfmathsetmacro{\CircleSize}{0.08}     % radius of coordinate circles/dots
+% define styles used in this picture
+
+\begin{scope}[scale=0.70, xshift=0.42cm, yshift=0.42cm]
+    \begin{scope}[lightgray]
+        \input{../../example_domain_fill} 
+    \end{scope}
+
+    \begin{scope}[very thick]
+        \input{../../example_domain_draw} 
+    \end{scope}
+
+
+    \begin{scope}[darkgray]
+        \input{../../BEM/total/support_tex/boundary.tex}
+    \end{scope}
+\end{scope}
+
+% PLANE WAVES
+
+
+
+\newcommand{\drawPWAtAngle}[2]{
+    % draw a PW at given angle
+    % Input:
+    %   #1 - Begin position PW
+    %   #2 - angle under which the PW travels
+    % read inputs
+    \coordinate (BeginPointPhoton) at #1;
+    \pgfmathsetmacro{\AnglePhoton}{#2}
+    % length of straight segment
+    \pgfmathsetmacro{\StraightSegment}{0.30} 
+
+    \coordinate (EndPointPhoton) at ($(BeginPointPhoton) + (\AnglePhoton:1.6)$);                                    % coordinate for the end point of the photon
+    \draw[photon line] (BeginPointPhoton) -- (EndPointPhoton);                                                      % draw squiggly line for photon path
+    \draw[BigArrowStyle] (EndPointPhoton) -- ++ (\AnglePhoton:\StraightSegment);                                    % end photon path with an arrow
+}
+
+\pgfmathsetmacro{\ScalePW}{0.74} 
+\pgfmathsetmacro{\InvScalePW}{1/\ScalePW} 
+
+\tikzset{BigArrowStyle/.style={-{Stealth[scale=1.0]}, line width=1.05pt},
+photon line/.style={line width=1.05pt, decorate, decoration={snake, amplitude=\ScalePW*2.0mm, segment length=\ScalePW*4.5mm}}}
+
+\begin{scope}[transform shape, scale=\ScalePW]
+    \drawPWAtAngle{(\InvScalePW*1.7,\InvScalePW*0.2)}{-30}
+    \drawPWAtAngle{(\InvScalePW*0.3,-\InvScalePW*0.4)}{-90}
+    \drawPWAtAngle{(-\InvScalePW*1.45,\InvScalePW*0.45)}{-140}
+    \drawPWAtAngle{(-\InvScalePW*1.45,\InvScalePW*1.8)}{150}
+    \drawPWAtAngle{(\InvScalePW*0.3,\InvScalePW*2.3)}{80}
+\end{scope}
+
+% RADIUS
+
+
+\pgfmathsetmacro{\CircleSize}{0.06}     % radius of coordinate circles/dots
+% define styles used in this picture
+\tikzset{
+BigTextFont/.style={font=\Large},
+every node/.style={font=\normalsize, text=black},
+CircleNodeStyle/.style={draw=black, shape=circle, fill=black, minimum size=\CircleSize*2 cm, inner sep=0pt},
+arrowstyle/.style={->, >=stealth}}
+
+
+% center of epsilon area
+\pgfmathsetmacro{\RadiusCirc}{3.5}        % Radius epsilon area
+\coordinate (aLocation) at (0.2,1.1);   
+
+% draw radius of area
+\node [CircleNodeStyle, label=above:$\mathbf{0}$] at (aLocation) {};
+\draw[very thick, arrowstyle] (aLocation) -- ++(10:\RadiusCirc) node[pos=0.4, below, BigTextFont] {$r$};
+
+
+\end{tikzpicture}
+
+\end{document}
